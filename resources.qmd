@@ -75,6 +75,7 @@ These names are defined by the solution template; they are not built into C++. A
 | `contains(v, x)` / `icontains(v, x)` | Search for `x` with `find` and return whether it was found. This is a linear scan, including when the macro is given a set. |
 | `pp(a, b)` | `make_pair(a, b)`: construct a pair, inferring its element types. |
 | `graph` | `vector<vector<int>>`: an adjacency-list type in `Course_Schedule.cpp`. |
+| `MOD` | A named modulus, such as `998244353`; use the value required by the problem. |
 | `make_2d(rows, cols, value)` | Construct a `Grid2D` initialized to `value`, which defaults to zero. |
 | `make_3d(a, b, c, value)` | Construct a `Grid3D` with the given dimensions and initial value. |
 
@@ -87,7 +88,9 @@ loop0(values.size()) {
 }
 ```
 
-Both loop macros introduce a variable named `i`. Use ordinary loops with different variable names when nesting them. Macros can also repeat their arguments, so pass simple variables rather than expressions with side effects such as `i++`. For a `set` or `map`, use its member `.find(x)` or `.contains(x)` instead of the linear-search macro; member `.contains` requires C++20.
+Both loop macros introduce a variable named `i`. Use ordinary loops with different variable names when nesting them. Macros can also repeat their arguments, so pass simple variables rather than expressions with side effects such as `i++`.
+
+For a `set` or `map` named `s`, use `s.find(x) != s.end()` for an efficient lookup. C++20 also provides `s.contains(x)`, but the template's macro named `contains` conflicts with that spelling: remove or rename the macro before using the member function.
 
 You will also see `auto` for an inferred type and structured bindings such as `auto [node, weight] = edge;` to unpack a pair. `auto [a, b]` copies its elements, `auto& [a, b]` refers to the originals, and `const auto& [a, b]` reads them without copying. These bindings require C++17 or later.
 

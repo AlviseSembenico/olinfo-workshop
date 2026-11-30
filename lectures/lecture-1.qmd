@@ -7,11 +7,11 @@ subtitle: "Euler tours, LCA, and range-query structures"
 
 Learn to turn a tree into an array so that familiar range-query tools can answer subtree and ancestry questions efficiently.
 
-::: {.callout-note}
+::: callout-note
 ## Suggested class
 
-**Core sequence:** [Subtree Queries](https://cses.fi/problemset/task/1137/) → [Company Queries II](https://cses.fi/problemset/task/1688/) → [Counting Paths](https://cses.fi/problemset/task/1136/)  
-**Prerequisites:** DFS, arrays, and a Fenwick tree or segment tree.  
+**Core sequence:** [Subtree Queries](https://cses.fi/problemset/task/1137/) → [Company Queries II](https://cses.fi/problemset/task/1688/) → [Counting Paths](https://cses.fi/problemset/task/1136/)\
+**Prerequisites:** DFS, arrays, and a Fenwick tree or segment tree.\
 **Main pattern:** tree → intervals / ancestors → range structure or accumulation.
 :::
 
@@ -20,12 +20,12 @@ Learn to turn a tree into an array so that familiar range-query tools can answer
 ### 1. Subtree sums and intervals
 
 - [Subtree Queries — CSES](https://cses.fi/problemset/task/1137/): point-update a node and query its subtree sum. This is the first implementation of Euler-tour flattening plus a Fenwick tree or segment tree.
-- **Subtree Sum:** use the same setup as a short warm-up. First ask students how the answer would be computed if every subtree were already an interval.
+- **Subtree Sum:** use the same setup as a short warm-up. How would the answer be computed if every subtree were already an interval.
 
 ::: {.callout-tip collapse="true"}
 ## Solution — Subtree Queries (C++)
 
-```cpp
+``` cpp
 #include <iostream>
 #include <vector>
 #include <unordered_map>
@@ -229,7 +229,7 @@ Review the [CP-Algorithms guide to binary lifting for LCA](https://cp-algorithms
 
 For Counting Paths, if `w = lca(a, b)`, apply the tree-difference updates below, then sum child values upward in a post-order DFS:
 
-```cpp
+``` cpp
 delta[a]++;
 delta[b]++;
 delta[w]--;
@@ -251,7 +251,7 @@ The important question is not “what template should I use?” but “which con
 
 Run a DFS and assign each node the time at which it is first visited. If we visit a whole subtree before leaving it, the nodes in the subtree of `u` occupy one contiguous interval: `[tin[u], tout[u]]`.
 
-```cpp
+``` cpp
 int timer = 0;
 const int LOG = 20;
 vector<vector<int>> graph;
@@ -275,7 +275,7 @@ void dfs(int u, int p) {
 
 With this representation, a node update becomes a point update at `tin[u]`, and a subtree sum becomes a range sum from `tin[u]` to `tout[u]`.
 
-```cpp
+``` cpp
 // Store value[u] at position tin[u].
 fenwick.add(tin[u], new_value - value[u]);
 value[u] = new_value;
@@ -290,7 +290,7 @@ long long subtree_sum(int u) {
 
 Binary lifting stores the node reached after jumping upward by `2^j` edges. The table lets us find a `k`th ancestor by decomposing `k` into powers of two.
 
-```cpp
+``` cpp
 void build_lifting(int n) {
   for (int j = 1; j < LOG; ++j)
     for (int u = 0; u < n; ++u)
@@ -306,7 +306,7 @@ int kth_ancestor(int u, int k) {
 
 For LCA, first lift the deeper node until both nodes have the same depth; then lift both nodes from the largest possible jump downward until their parents agree.
 
-```cpp
+``` cpp
 int lca(int a, int b) {
   if (depth[a] < depth[b]) swap(a, b);
   a = kth_ancestor(a, depth[a] - depth[b]);
@@ -326,20 +326,19 @@ int lca(int a, int b) {
 
 Build a structure supporting subtree updates or queries together with ancestry tests. A node `u` is an ancestor of `v` exactly when:
 
-```cpp
+``` cpp
 tin[u] <= tin[v] && tout[v] <= tout[u]
 ```
 
-Ask students to decide which operations become interval operations and which require the ancestor relation directly.
 
 ## Before coding
 
 For each problem, answer these questions first:
 
-1. What does the DFS order make contiguous?
-2. Is the query about a subtree, a root path, or a path between two nodes?
-3. Which information must be combined at the LCA?
-4. Is a Fenwick tree sufficient, or is a segment tree actually needed?
+1.  What does the DFS order make contiguous?
+2.  Is the query about a subtree, a root path, or a path between two nodes?
+3.  Which information must be combined at the LCA?
+4.  Is a Fenwick tree sufficient, or is a segment tree actually needed?
 
 ## Takeaway
 
