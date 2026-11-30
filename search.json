@@ -80,7 +80,7 @@
     "href": "lectures/lecture-1.html#before-coding",
     "title": "Lecture 1 — Trees as Arrays",
     "section": "Before coding",
-    "text": "Before coding\nFor each problem, answer these questions first:\n\nWhat does the DFS order make contiguous?\nIs the query about a subtree, a root path, or a path between two nodes?\nWhich information must be combined at the LCA?\nIs a Fenwick tree sufficient, or is a segment tree actually needed?",
+    "text": "Before coding\n\nWhat does the DFS order make contiguous?\nIs the query about a subtree, a root path, or a path between two nodes?\nWhich information must be combined at the LCA?\nIs a Fenwick tree sufficient, or is a segment tree actually needed?",
     "crumbs": [
       "Lectures",
       "Lecture 1: Trees as Arrays"
