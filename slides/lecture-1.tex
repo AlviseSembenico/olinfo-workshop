@@ -4,9 +4,22 @@
 
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta, decorations.pathreplacing}
+\usepackage{booktabs}
+\usepackage{listings}
+\lstset{language=C++, basicstyle=\ttfamily\small, columns=fullflexible, keepspaces=true}
+
+% Make external links visibly clickable
+\hypersetup{colorlinks=true, allcolors=., urlcolor=mLightBrown}
+
+% Readable Hint / Back buttons
+\setbeamerfont{button}{size=\footnotesize}
+
+% Small "further reading" line: \reference{links}
+\newcommand{\reference}[1]{{\footnotesize Reference: #1\par}}
 
 \title{Lecture 01}
 \subtitle{Bring problems to well known solutions}
+\author{Alvise Sembenico}
 \institute{Liceo Scientifico Galileo Galilei, Trento}
 \date{30 November 2026}
 
@@ -43,6 +56,26 @@
     \item How can we ``model'' a subtree?
     \item How can we turn the tree into an array?
   \end{enumerate}
+\end{frame}
+
+\begin{frame}{Guiding questions: brief explanation}
+  \begin{enumerate}
+    \setlength{\itemsep}{0.9em}
+    \item A Fenwick tree or a segment tree: point update and range sum, both in
+      $O(\log n)$.
+    \item An array: it answers queries on a contiguous range $[l, r]$.
+    \item A subtree is a node with all its descendants. A DFS enters the node,
+      visits the whole subtree, and only then leaves: these nodes are visited
+      consecutively.
+    \item Write the nodes in the order of their first DFS visit. The subtree of
+      $s$ becomes the interval $[\mathrm{tin}[s], \mathrm{tout}[s]]$.
+  \end{enumerate}
+
+  \bigskip
+
+  \reference{CP-Algorithms ---
+    \href{https://cp-algorithms.com/data_structures/fenwick.html}{Fenwick Tree},
+    \href{https://cp-algorithms.com/data_structures/segment_tree.html}{Segment Tree}}
 \end{frame}
 
 \begin{frame}{Euler tour with DFS}
@@ -95,6 +128,340 @@
       (5.0, -1.95) -- (7.4, -1.95)
       node[lab, midway, below=7pt] {subtree of $2$ $=$ $[1, 3]$};
   \end{tikzpicture}
+
+  \bigskip
+
+  \reference{\href{https://usaco.guide/gold/tree-euler}{USACO Guide --- Euler Tour Technique}}
+\end{frame}
+
+\section{Quick intro about binary lifting}
+
+\begin{frame}{Company Queries I}
+  \href{https://cses.fi/problemset/task/1687/}{CSES 1687 --- Company Queries I}
+
+  \bigskip
+
+  A company has $n$ employees, numbered $1, 2, \dots, n$, who form a tree
+  hierarchy: each employee has a boss, except employee $1$, the general
+  director.
+
+  \bigskip
+
+  Process $q$ queries of the form: who is the boss of employee $x$ that is
+  $k$ levels higher up in the hierarchy? Print $-1$ if there is no such boss.
+
+  \bigskip
+
+  Constraints: $1 \le n, q \le 2 \cdot 10^5$
+\end{frame}
+
+\begin{frame}{Binary lifting: the intuition}
+  \begin{columns}[c]
+    \begin{column}{0.4\textwidth}
+      \centering
+      \begin{tikzpicture}[
+          y=0.72cm,
+          node/.style={circle, draw=mDarkTeal, thick, minimum size=5.5mm, inner sep=0pt,
+                       font=\scriptsize},
+          side/.style={circle, draw=mDarkTeal!45, thick, minimum size=4mm, inner sep=0pt},
+          lab/.style={font=\footnotesize, text=mDarkTeal},
+          stored/.style={mDarkTeal, thick, -{Stealth[length=2mm]}},
+          jump/.style={mLightBrown, very thick, -{Stealth[length=2.5mm]}},
+        ]
+        % Ancestors of x, labelled by how many levels above x they are
+        \node[node] (7) at (0, 0) {7};
+        \node[node, fill=mLightBrown!35] (6) at (0, -1) {6};
+        \node[node] (5) at (0, -2) {5};
+        \node[node, fill=mDarkTeal!18] (4) at (0, -3) {4};
+        \node[node] (3) at (0, -4) {3};
+        \node[node, fill=mDarkTeal!18] (2) at (0, -5) {2};
+        \node[node, fill=mDarkTeal!18] (1) at (0, -6) {1};
+        \node[node, fill=mLightBrown!35] (0) at (0, -7) {$x$};
+        \draw[thick, mDarkTeal] (7) -- (6) -- (5) -- (4) -- (3) -- (2) -- (1) -- (0);
+        \node[lab, anchor=south] at (0, 0.45) {root};
+
+        % The rest of the tree
+        \node[side] (a) at (1.2, -1) {};
+        \node[side] (b) at (0.9, -2) {};
+        \node[side] (c) at (1.6, -2) {};
+        \node[side] (d) at (-1.3, -1) {};
+        \node[side] (e) at (-1.9, -2) {};
+        \node[side] (f) at (-1.3, -2) {};
+        \node[side] (g) at (1.0, -3) {};
+        \node[side] (h) at (1.1, -5) {};
+        \node[side] (i) at (1.5, -6) {};
+        \node[side] (j) at (0.9, -6) {};
+        \draw[thick, mDarkTeal!45]
+          (7) -- (a) (a) -- (b) (a) -- (c) (7) -- (d) (d) -- (e) (d) -- (f)
+          (5) -- (g) (3) -- (h) (h) -- (i) (2) -- (j);
+
+        % Jumps stored for x: 1, 2 and 4 levels
+        \foreach \t in {1, 2, 4} {
+          \draw[stored] (0) to[bend right=50] (\t);
+        }
+
+        % Answering k = 6 = 4 + 2
+        \draw[jump] (0) to[bend left=40] node[lab, left] {$+4$} (4);
+        \draw[jump] (4) to[bend left=40] node[lab, left] {$+2$} (6);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.6\textwidth}
+      Query: who is $k = 6$ levels above $x$?
+
+      \medskip
+
+      $6 = 110_2 = 4 + 2$ \;$\Rightarrow$\; 2 jumps instead of 6
+
+      \bigskip
+
+      $\color{mDarkTeal}\boldsymbol{\rightarrow}$ stored for $x$: jumps of $2^0, 2^1, 2^2$ levels
+
+      $\color{mLightBrown}\boldsymbol{\rightarrow}$ jumps used to answer the query
+
+      \bigskip
+
+      Lookup table: $\mathrm{up}[v][j]$ = the $2^j$-th ancestor of $v$
+      \begin{align*}
+        \mathrm{up}[v][0] &= \mathrm{parent}(v) \\
+        \mathrm{up}[v][j] &= \mathrm{up}\big[\,\mathrm{up}[v][j-1]\,\big][j-1]
+      \end{align*}
+
+      \reference{\href{https://usaco.guide/plat/binary-jump}{USACO Guide --- Binary Jumping}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Finding the $k$-th ancestor: write $k$ in binary}
+  Take one stored jump for every bit of $k$ that is set: the jumps add up to exactly $k$.
+
+  \medskip
+
+  \begin{columns}[c]
+    \begin{column}{0.36\textwidth}
+      \centering
+      $k = 6 = 110_2$
+
+      \medskip
+
+      \begin{tabular}{lccc}
+        \toprule
+        bit $j$ & 2 & 1 & 0 \\
+        \midrule
+        value & 1 & 1 & 0 \\
+        jump & $+4$ & $+2$ & skip \\
+        \bottomrule
+      \end{tabular}
+
+      \medskip
+
+      At most $\log_2 n$ jumps per query
+    \end{column}
+    \begin{column}{0.64\textwidth}
+\begin{lstlisting}
+int kth_ancestor(int v, int k) {
+    for (int j = 0; j < LOG; j++) {
+        if (k & (1 << j)) {
+            v = up[v][j];   // jump 2^j levels up
+        }
+    }
+    return v;   // 0 if we went above the root
+}
+\end{lstlisting}
+    \end{column}
+  \end{columns}
+
+  \medskip
+
+  Above the root: set $\mathrm{up}[\mathrm{root}][j] = 0$ and $\mathrm{up}[0][j] = 0$, so a jump that is too long stays at $0$.
+\end{frame}
+
+\begin{frame}{One step further: Company Queries II}
+  \href{https://cses.fi/problemset/task/1688/}{CSES 1688 --- Company Queries II}
+
+  \bigskip
+
+  Same company: $n$ employees in a tree hierarchy, with employee $1$ as the
+  general director.
+
+  \bigskip
+
+  Process $q$ queries of the form: who is the lowest common boss of employees
+  $a$ and $b$ in the hierarchy?
+
+  \bigskip
+
+  This is the lowest common ancestor (LCA) of $a$ and $b$.
+
+  \bigskip
+
+  Constraints: $1 \le n, q \le 2 \cdot 10^5$
+
+  \bigskip
+
+  \reference{\href{https://cp-algorithms.com/graph/lca_binary_lifting.html}{CP-Algorithms --- Lowest Common Ancestor: Binary Lifting}}
+\end{frame}
+
+\begin{frame}{Combining the ideas: Counting Paths}
+  \href{https://cses.fi/problemset/task/1136/}{CSES 1136 --- Counting Paths}
+
+  \bigskip
+
+  You are given a tree with $n$ nodes, numbered $1, 2, \dots, n$, and $m$
+  paths in the tree. Each path is given by its two endpoints $a$ and $b$.
+
+  \bigskip
+
+  For each node, compute the number of paths that contain it.
+
+  \bigskip
+
+  Constraints: $1 \le n, m \le 2 \cdot 10^5$
+\end{frame}
+
+\begin{frame}{Guiding questions}
+  \begin{enumerate}[<+->]
+    \setlength{\itemsep}{1.5em}
+    \item Which subtree always contains the whole path from $a$ to $b$?
+    \item How can we use that subtree as a boundary, so that our increments
+      never count outside it?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Guiding questions: brief explanation}
+  \begin{enumerate}
+    \setlength{\itemsep}{0.9em}
+    \item The subtree of $l = \mathrm{lca}(a, b)$: the path climbs from $a$ up
+      to $l$ and goes down to $b$, so it never goes above $l$.
+    \item Put $+1$ at $a$ and at $b$ and let every node take the sum of its
+      subtree, so the increments travel upwards. Then cancel them at the
+      boundary: $-1$ at $l$, where both arrive but only one must be counted,
+      and $-1$ at $\mathrm{parent}(l)$, so that nothing leaves the subtree.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Counting Paths: the intuition}
+  \begin{columns}[c]
+    \begin{column}{0.4\textwidth}
+      \centering
+      \begin{tikzpicture}[
+          y=0.95cm,
+          node/.style={circle, draw=mDarkTeal, thick, minimum size=6mm, inner sep=0pt,
+                       font=\small},
+          on/.style={node, fill=mLightBrown!35},
+          side/.style={circle, draw=mDarkTeal!45, thick, minimum size=4.5mm, inner sep=0pt},
+          lab/.style={font=\small, text=mDarkTeal},
+        ]
+        \node[side] (r) at (0, 0) {};
+        \node[node] (p) at (0, -1) {$p$};
+        \node[on]   (l) at (0, -2) {$l$};
+        \node[on]   (u) at (-0.9, -3) {};
+        \node[on]   (w) at (0.9, -3) {};
+        \node[on]   (a) at (-1.4, -4) {$a$};
+        \node[on]   (b) at (1.4, -4) {$b$};
+        \node[side] (s1) at (1.3, -1) {};
+        \node[side] (s2) at (1.3, -2) {};
+        \node[side] (s3) at (-0.4, -4) {};
+        \node[side] (s4) at (0.4, -4) {};
+
+        \draw[thick, mDarkTeal!45]
+          (r) -- (s1) (p) -- (s2) (u) -- (s3) (w) -- (s4);
+        \draw[thick, mDarkTeal] (r) -- (p) -- (l);
+        % The path a -- b
+        \draw[mLightBrown, line width=2pt] (a) -- (u) -- (l) -- (w) -- (b);
+
+        \node[lab, anchor=south] at (0, 0.3) {root};
+        \node[lab, anchor=east] at (-1.8, -4) {$+1$};
+        \node[lab, anchor=west] at (1.8, -4) {$+1$};
+        \node[lab, anchor=east] at (-0.4, -2) {$-1$};
+        \node[lab, anchor=east] at (-0.4, -1) {$-1$};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.6\textwidth}
+      Path $(a, b)$, \; $l = \mathrm{lca}(a, b)$, \; $p = \mathrm{parent}(l)$:
+
+      \smallskip
+
+      \quad $+1$ at $a$ and at $b$, \quad $-1$ at $l$ and at $p$
+
+      \bigskip
+
+      Then one DFS sums every subtree:
+
+      \smallskip
+
+      \quad $\mathrm{count}[v] = \mathrm{delta}[v] + \sum_{c} \mathrm{count}[c]$,
+      \; $c$ child of $v$
+
+      \bigskip
+
+      \begin{itemize}
+        \item below $l$: one $+1$ arrives $\Rightarrow$ $1$
+        \item at $l$: both arrive, $2 - 1 = 1$
+        \item at $p$ and above: $1 - 1 = 0$
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Takeaway}
+  \begin{enumerate}
+    \setlength{\itemsep}{0.9em}
+    \item We used a DFS and the Euler tour to turn every subtree into a
+      contiguous range of an array.
+      \begin{itemize}
+        \item The DFS is the key: no other traversal keeps a subtree contiguous.
+      \end{itemize}
+    \item Binary lifting: the $k$-th ancestor is found from the binary
+      representation of $k$, in $O(\log k)$ jumps.
+    \item We used binary lifting to find the LCA.
+    \item The subtree of $\mathrm{lca}(a, b)$ works as a boundary for any path
+      from $a$ to $b$.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}[label=additional]{Additional problems}
+  \begin{itemize}
+    \setlength{\itemsep}{1.5em}
+    \item \href{https://cses.fi/problemset/task/1135/}{CSES 1135 --- Distance Queries}
+
+      Answer $q$ queries: what is the distance between nodes $a$ and $b$ of
+      the tree?
+
+      \smallskip
+      \hyperlink{hint-distance}{\beamergotobutton{Hint}}
+    \item \href{https://cses.fi/problemset/task/1138/}{CSES 1138 --- Path Queries}
+
+      Update the value of a node, and query the sum of the values on the path
+      from the root to a node.
+
+      \smallskip
+      \hyperlink{hint-path}{\beamergotobutton{Hint}}
+  \end{itemize}
+\end{frame}
+
+% Hint slides: reached only through the Hint buttons on "Additional problems"
+\appendix
+
+\begin{frame}[label=hint-distance]{Hint: Distance Queries}
+  Both nodes reach each other through $\mathrm{lca}(a, b)$:
+  \[
+    \mathrm{dist}(a, b) = \mathrm{depth}[a] + \mathrm{depth}[b]
+      - 2 \cdot \mathrm{depth}[\mathrm{lca}(a, b)]
+  \]
+
+  \hyperlink{additional}{\beamerreturnbutton{Back}}
+\end{frame}
+
+\begin{frame}[label=hint-path]{Hint: Path Queries}
+  When the value of a node changes, which nodes get a different answer?
+
+  \bigskip
+
+  What must be stored differently from a subtree sum?
+
+  \bigskip
+
+  \hyperlink{additional}{\beamerreturnbutton{Back}}
 \end{frame}
 
 \end{document}

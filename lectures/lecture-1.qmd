@@ -333,8 +333,6 @@ tin[u] <= tin[v] && tout[v] <= tout[u]
 
 ## Before coding
 
-For each problem, answer these questions first:
-
 1.  What does the DFS order make contiguous?
 2.  Is the query about a subtree, a root path, or a path between two nodes?
 3.  Which information must be combined at the LCA?
