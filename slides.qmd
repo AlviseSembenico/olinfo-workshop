@@ -1,0 +1,9 @@
+---
+title: "Slides"
+resources:
+  - slides/lecture-1.pdf
+---
+
+The slides shown during the in-person lectures.
+
+- [Lecture 1 — Bring problems to well known solutions](slides/lecture-1.pdf) (PDF)
