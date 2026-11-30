@@ -224,7 +224,7 @@ Review the [CP-Algorithms guide to binary lifting for LCA](https://cp-algorithms
 
 ### 3. Combining the ideas
 
-- [Path Queries — CSES](https://cses.fi/problemset/task/1138/): update a node value and query a root-to-node path. Discuss what needs to be stored differently from a subtree sum.
+- [Path Queries — CSES](https://cses.fi/problemset/task/1138/): update a node value and query a root-to-node path. What does it need to be stored differently from a subtree sum?
 - [Counting Paths — CSES](https://cses.fi/problemset/task/1136/): the capstone. For every requested path `(a, b)`, add a small number of changes and combine them with one final DFS.
 
 For Counting Paths, if `w = lca(a, b)`, apply the tree-difference updates below, then sum child values upward in a post-order DFS:
