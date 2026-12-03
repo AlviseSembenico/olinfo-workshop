@@ -1,0 +1,437 @@
+\documentclass[aspectratio=169]{beamer}
+
+\usetheme{metropolis}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, decorations.pathreplacing}
+% Apply a TikZ style only on some overlays: onslide=<2->{settled}
+\tikzset{onslide/.code args={<#1>#2}{\only<#1>{\pgfkeysalso{#2}}}}
+\usepackage{booktabs}
+\usepackage{listings}
+\lstset{language=C++, basicstyle=\ttfamily\small, columns=fullflexible, keepspaces=true}
+
+% Make external links visibly clickable
+\hypersetup{colorlinks=true, allcolors=., urlcolor=mLightBrown}
+
+% Readable Hint / Back buttons
+\setbeamerfont{button}{size=\footnotesize}
+
+% Small "further reading" line: \reference{links}
+\newcommand{\reference}[1]{{\footnotesize Reference: #1\par}}
+
+\title{Lecture 02}
+\subtitle{Massage problems into well known solutions}
+\author{Alvise Sembenico}
+\institute{Liceo Scientifico Galileo Galilei, Trento}
+\date{7 December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{frame}{Plan for today}
+  Intuition to build: how to massage a problem to bring it to a well known
+  solution.
+
+  \bigskip
+
+  \begin{enumerate}
+    \setlength{\itemsep}{0.55em}
+    \item Dijkstra rehearsal (if needed)
+      \quad \hyperlink{warmup}{\beamerskipbutton{Skip}}
+    \item Warm-up problem
+    \item Intermediate problem
+    \item 15 minutes break
+    \item Hard problem (with a harder option)
+    \item Conclusion
+    \item Future lessons: beyond problem solving
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Dijkstra rehearsal}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}[
+          node/.style={circle, draw=mDarkTeal, thick, minimum size=7mm, inner sep=0pt},
+          settled/.style={fill=mLightBrown!35},
+          current/.style={fill=mLightBrown, text=white},
+          lab/.style={font=\footnotesize, text=mDarkTeal},
+          dist/.style={font=\small\bfseries, text=mLightBrown},
+          edge/.style={mDarkTeal, thick, -{Stealth[length=2.2mm]}},
+          relax/.style={mLightBrown, very thick},
+        ]
+        \node[node, onslide=<2->{settled}, onslide=<2>{current}] (1) at (0, 0) {1};
+        \node[node, onslide=<4->{settled}, onslide=<4>{current}] (2) at (2.2, 1.4) {2};
+        \node[node, onslide=<3->{settled}, onslide=<3>{current}] (3) at (2.2, -1.4) {3};
+        \node[node, onslide=<5->{settled}, onslide=<5>{current}] (4) at (4.4, 1.4) {4};
+        \node[node, onslide=<6->{settled}, onslide=<6>{current}] (5) at (4.4, -1.4) {5};
+
+        \draw[edge, onslide=<2>{relax}] (1) -- node[lab, above left] {4} (2);
+        \draw[edge, onslide=<2>{relax}] (1) -- node[lab, below left] {1} (3);
+        \draw[edge, onslide=<3>{relax}] (3) -- node[lab, left] {2} (2);
+        \draw[edge, onslide=<4>{relax}] (2) -- node[lab, above] {5} (4);
+        \draw[edge, onslide=<3>{relax}] (3) -- node[lab, above left, pos=0.6] {8} (4);
+        \draw[edge, onslide=<3>{relax}] (3) -- node[lab, below] {10} (5);
+        \draw[edge, onslide=<5>{relax}] (4) -- node[lab, right] {2} (5);
+
+        % Tentative distances
+        \node[dist, anchor=east] at (-0.5, 0) {0};
+        \node[dist] at (2.2, 2.05)
+          {\only<1>{$\infty$}\only<2>{4}\only<3->{3}};
+        \node[dist] at (2.2, -2.05)
+          {\only<1>{$\infty$}\only<2->{1}};
+        \node[dist] at (4.4, 2.05)
+          {\only<1-2>{$\infty$}\only<3>{9}\only<4->{8}};
+        \node[dist] at (4.4, -2.05)
+          {\only<1-2>{$\infty$}\only<3-4>{11}\only<5->{10}};
+      \end{tikzpicture}
+
+      \smallskip
+
+      {\footnotesize \textcolor{mLightBrown}{\textbf{number}} $=$ best distance
+        so far, \ filled $=$ final}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      Repeat until every node is final:
+      \begin{enumerate}
+        \item take the non-final node with the smallest distance: it is now
+          final;
+        \item relax its outgoing edges.
+      \end{enumerate}
+
+      \smallskip
+
+      \begin{overlayarea}{\textwidth}{1.2cm}
+        \only<1>{Start: the source has distance $0$, every other node $\infty$.}
+        \only<2>{Node $1$ is the closest. Its edges give $2 \to 4$ and
+          $3 \to 1$.}
+        \only<3>{Node $3$ is the closest. Going through it improves node $2$:
+          $1 + 2 = 3 < 4$.}
+        \only<4>{Node $2$ is the closest. It improves node $4$:
+          $3 + 5 = 8 < 9$.}
+        \only<5>{Node $4$ is the closest. It improves node $5$:
+          $8 + 2 = 10 < 11$.}
+        \only<6>{Node $5$ is the last one: all distances are final.}
+      \end{overlayarea}
+
+      Why is the closest node final? Weights are $\ge 0$, so any detour through
+      a farther node can only cost more.
+
+      \smallskip
+
+      With a priority queue: $O((n + m) \log n)$.
+
+      \smallskip
+
+      % \reference{\href{https://cp-algorithms.com/graph/dijkstra_sparse.html}{CP-Algorithms --- Dijkstra on sparse graphs}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[label=warmup]{Warm-up problem: Flight Discount}
+  \href{https://cses.fi/problemset/task/1195/}{CSES 1195 --- Flight Discount}
+
+  \bigskip
+
+  There are $n$ cities, numbered $1, 2, \dots, n$, and $m$ one-way flights.
+  Each flight goes from city $a$ to city $b$ and has a price $c$.
+
+  \bigskip
+
+  Find the cheapest route from city $1$ to city $n$. You have one discount
+  coupon: you can use it once, on a single flight of the route, to lower its
+  price from $x$ to $\lfloor x / 2 \rfloor$.
+
+  \bigskip
+
+  Constraints: $2 \le n \le 10^5$, \ $1 \le m \le 2 \cdot 10^5$, \
+  $1 \le c \le 10^9$
+\end{frame}
+
+\begin{frame}{Guiding questions}
+  \begin{enumerate}[<+->]
+    \setlength{\itemsep}{1.5em}
+    \item Why is it not enough to find the shortest path and halve its most
+      expensive flight?
+    \item When we stand in a city, what do we need to know besides the city
+      itself?
+    \item Similar to DP: can we add a state to our Dijkstra that we carry
+      during the graph traversal?
+    \item With that state, what are the nodes and the edges of the graph?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Guiding questions: brief explanation}
+  \begin{enumerate}
+    \setlength{\itemsep}{0.9em}
+    \item The coupon can make another route the cheapest. Two flights of price
+      $5$ and $5$ cost $10$, or $7$ with the coupon; a direct flight of price
+      $11$ costs only $5$ with the coupon.
+    \item Whether the coupon is still available.
+    \item Yes: discount ticket used, true or false. We compute
+      $\mathrm{dist}[\mathrm{city}][\mathrm{used}]$.
+    \item A node is a pair $(\mathrm{city}, \mathrm{used})$, so there are $2n$
+      nodes. A flight $a \to b$ of price $c$ gives three edges:
+      $(a, 0) \to (b, 0)$ and $(a, 1) \to (b, 1)$ of price $c$, and
+      $(a, 0) \to (b, 1)$ of price $\lfloor c / 2 \rfloor$. The answer is
+      $\mathrm{dist}[n][1]$: the same Dijkstra, on a bigger graph.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}[fragile]{Flight Discount: pseudocode}
+\begin{lstlisting}[language={}, basicstyle=\ttfamily\footnotesize, aboveskip=0pt, belowskip=4pt]
+dist[city][used] = INF        for every city, used in {0, 1}
+dist[1][0] = 0
+pq = { (0, 1, 0) }            // (distance, city, used)
+while pq is not empty:
+    (d, a, used) = pop the smallest entry of pq
+    if d > dist[a][used]: continue                // outdated entry
+    for each flight a -> b of price c:
+        if d + c < dist[b][used]:                 // pay the full price
+            dist[b][used] = d + c
+            push (d + c, b, used) into pq
+        if used == 0 and d + c / 2 < dist[b][1]:  // use the coupon on this flight
+            dist[b][1] = d + c / 2
+            push (d + c / 2, b, 1) into pq
+return dist[n][1]
+\end{lstlisting}
+
+\end{frame}
+
+\begin{frame}{Intermediate problem: Buy a Ticket}
+  \href{https://codeforces.com/problemset/problem/938/D}{Codeforces 938D --- Buy a Ticket}
+
+  \bigskip
+
+  There are $n$ cities and $m$ two-way train routes: a route connects cities
+  $v$ and $u$ and costs $w$ coins each time it is used. Every city hosts a
+  concert, and the ticket in city $i$ costs $a_i$ coins.
+
+  \bigskip
+
+  For every city $i$, find the minimum cost to travel to some city $j$
+  (possibly $j = i$), attend the concert there, and come back to $i$:
+  \[
+    \min_{j} \; d(i, j) + a_j + d(j, i)
+  \]
+  where $d(i, j)$ is the cheapest way to travel from $i$ to $j$.
+
+  \medskip
+
+  Constraints: $2 \le n \le 2 \cdot 10^5$, \ $1 \le m \le 2 \cdot 10^5$, \
+  $1 \le w, a_i \le 10^{12}$
+\end{frame}
+
+\begin{frame}{Guiding questions}
+  \begin{enumerate}[<+->]
+    \setlength{\itemsep}{1.3em}
+    \item Consider the problem without the cost of the way back.
+    \item Can we change the underlying graph so that a more standard solution
+      can apply?
+    \item Standard Dijkstra answers a (source, destination) query. How can we
+      change it to have multiple sources and multiple destinations?
+
+      \onslide<+->{\footnotesize Hint: think of the initialization.}
+    \item Now we need to consider the cost of the way back: how can we simply
+      change the edges?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Guiding questions: brief explanation}
+  \begin{enumerate}
+    \setlength{\itemsep}{0.8em}
+    \item Without the way back, city $i$ pays
+      $\min_j \, d(i, j) + a_j$: a shortest path that ends by buying a ticket.
+    \item Two options:
+      \begin{itemize}
+        \item add a concert node for each city $j$, connected to it by an edge
+          of cost $a_j$: the other cities now travel to that node instead of
+          the city;
+        \item simply use $a_j$ as the initial cost of city $j$.
+      \end{itemize}
+    \item Add every city $j$ to the initialization, with its cost $a_j$. One
+      Dijkstra then gives the answer of every city at once.
+    \item Double every edge that is not an $a_j$ edge: $w$ becomes $2w$.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}[fragile]{Buy a Ticket: pseudocode}
+\begin{lstlisting}[language={}, basicstyle=\ttfamily\footnotesize, aboveskip=0pt, belowskip=4pt]
+dist[j] = a[j]                for every city j
+pq = { (a[j], j) }            for every city j      // (distance, city)
+while pq is not empty:
+    (d, v) = pop the smallest entry of pq
+    if d > dist[v]: continue                        // outdated entry
+    for each route v - u of cost w:
+        if d + 2 * w < dist[u]:                     // go and come back
+            dist[u] = d + 2 * w
+            push (d + 2 * w, u) into pq
+return dist                                         // dist[i] = answer of city i
+\end{lstlisting}
+
+\end{frame}
+
+\begin{frame}{Hard problems}
+  \begin{columns}[t]
+    \begin{column}{0.49\textwidth}
+      \textbf{Hard:}
+      \href{https://codeforces.com/problemset/problem/1473/E}{Codeforces 1473E --- Minimum Path}
+
+      \medskip
+
+      {\small
+      You are given a connected undirected graph with $n$ nodes and $m$
+      weighted edges.
+
+      \medskip
+
+      The weight of a path with edges $e_1, \dots, e_k$ is
+      \[
+        \sum_{i} w_{e_i} \; - \; \max_{i} w_{e_i} \; + \; \min_{i} w_{e_i}
+      \]
+
+      For every node $i \ne 1$, find the minimum weight of a path from node
+      $1$ to node $i$.
+
+      \medskip
+
+      Constraints: $2 \le n \le 2 \cdot 10^5$, \ $1 \le m \le 2 \cdot 10^5$, \
+      $1 \le w \le 10^9$
+      \par}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \textbf{Hard+:}
+      \href{https://atcoder.jp/contests/abc077/tasks/arc084_b}{AtCoder ARC 084 D --- Small Multiple}
+
+      \medskip
+
+      {\small
+      You are given an integer $K$.
+
+      \medskip
+
+      Find the smallest possible sum of the digits, in decimal notation, of a
+      positive multiple of $K$.
+
+      \medskip
+
+      Example: for $K = 41$ the answer is $5$, because
+      $11111 = 41 \cdot 271$.
+
+      \medskip
+
+      Constraints: $2 \le K \le 10^5$
+      \par}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Guiding questions}
+  \begin{columns}[t]
+    \begin{column}{0.49\textwidth}
+      \textbf{Minimum Path}
+
+      \begin{enumerate}[<+->]
+        \setlength{\itemsep}{0.9em}
+        \item Similar to the first problem: think of multiple states.
+        \item Why will this arrive at the optimal solution?
+        \item Think of the complexity for a general $k$-valued additional
+          state.
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \textbf{Small Multiple}
+
+      \begin{enumerate}[<+->]
+        \setlength{\itemsep}{0.9em}
+        \item Think of the value mod $K$ as your state.
+        \item Every positive number can be built starting from $1$ with two
+          operations: add $1$ and multiply by $10$. What does each one do to
+          the sum of the digits?
+        \item The edges only cost $0$ or $1$: where do we start, where do we
+          want to arrive, and which algorithm fits?
+      \end{enumerate}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Guiding questions: brief explanation}
+  \begin{columns}[t]
+    \begin{column}{0.49\textwidth}
+      \textbf{Minimum Path}
+
+      {\small
+      \begin{enumerate}
+        \setlength{\itemsep}{0.3em}
+        \item Let one edge of the path be free and one edge count twice. The
+          state is (node, free used, double used): $4$ copies of the graph.
+        \item On a fixed path, making $x$ free and $y$ double costs
+          $\mathrm{sum} - x + y \ge \mathrm{sum} - \max + \min$, with equality
+          for $x = \max$, $y = \min$: the best choice is exactly the weight
+          of the path.
+        \item $k \cdot n$ nodes and about $k \cdot m$ edges:
+          $O(k \, (n + m) \log (k n))$. Here $k = 4$.
+      \end{enumerate}
+      \par}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \textbf{Small Multiple}
+
+      {\small
+      \begin{enumerate}
+        \setlength{\itemsep}{0.3em}
+        \item A node is a remainder mod $K$: only $K$ nodes.
+        \item Adding $1$ adds $1$ to the sum of the digits: an edge
+          $r \to (r + 1) \bmod K$ of cost $1$. Multiplying by $10$ appends a
+          $0$: an edge $r \to 10 r \bmod K$ of cost $0$.
+        \item Start at remainder $1$ with cost $1$, arrive at remainder $0$.
+          With costs $0$ and $1$: 0-1 BFS with a deque in $O(K)$, or Dijkstra.
+      \end{enumerate}
+      \par}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Minimum Path: pseudocode}
+\begin{lstlisting}[language={}, basicstyle=\ttfamily\footnotesize, aboveskip=0pt, belowskip=4pt]
+dist[v][f][d] = INF,  dist[1][0][0] = 0     // f: free edge used, d: double used
+pq = { (0, 1, 0, 0) }                       // (distance, node, f, d)
+while pq is not empty:
+    (x, v, f, d) = pop the smallest entry of pq
+    if x > dist[v][f][d]: continue                  // outdated entry
+    for each edge v - u of weight w:
+        for each (f2, d2, cost) in:
+                (f, d, w)                           // normal edge
+                (1, d, 0)      if f == 0            // this edge is free
+                (f, 1, 2 * w)  if d == 0            // this edge counts twice
+                (1, 1, w)      if f == 0 and d == 0 // free and twice: same edge
+            if x + cost < dist[u][f2][d2]:
+                dist[u][f2][d2] = x + cost
+                push (x + cost, u, f2, d2) into pq
+return dist[i][1][1] for every node i
+\end{lstlisting}
+
+\end{frame}
+
+\begin{frame}[fragile]{Small Multiple: pseudocode}
+\begin{lstlisting}[language={}, basicstyle=\ttfamily\footnotesize, aboveskip=0pt, belowskip=4pt]
+dist[r] = INF                 for every remainder r in 0 .. K - 1
+dist[1] = 1                   // the number 1 has digit sum 1
+dq = { 1 }                    // deque of remainders
+while dq is not empty:
+    r = pop the front of dq
+    a = (10 * r) mod K                      // append a 0: cost 0
+    if dist[r] < dist[a]:
+        dist[a] = dist[r]
+        push a to the front of dq
+    b = (r + 1) mod K                       // add 1: cost 1
+    if dist[r] + 1 < dist[b]:
+        dist[b] = dist[r] + 1
+        push b to the back of dq
+return dist[0]
+\end{lstlisting}
+
+\end{frame}
+
+\end{document}

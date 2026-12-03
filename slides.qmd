@@ -2,8 +2,10 @@
 title: "Slides"
 resources:
   - slides/lecture-1.pdf
+  - slides/lecture-2.pdf
 ---
 
 The slides shown during the in-person lectures.
 
 - [Lecture 1 — Bring problems to well known solutions](slides/lecture-1.pdf) (PDF)
+- [Lecture 2 — Massage problems into well known solutions](slides/lecture-2.pdf) (PDF)
